@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Introduction to dcmstan</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+<style type="text/css">
+
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
+margin-bottom: 0em;
+}
+.hanging div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
+}
+div.csl-left-margin {
+min-width:2em;
+float:left;
+}
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
+}
+div.csl-indent {
+margin-left: 2em;
+}
+</style>
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to dcmstan</h1>
+
+
+
+<p>dcmstan is an R package that generates the <a href="https://mc-stan.org"><em>Stan</em></a> code needed for estimating
+diagnostic classification models (DCMs; also known as cognitive
+diagnostic models [CDMs]). dcmstan provides functionality for all major
+DCMs that are used in practice and supports the specification of both
+measurement and structural models. Here, you’ll find a brief overview of
+how to specify a diagnostic model and generate the associated
+<em>Stan</em> code.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(dcmstan)</span></code></pre></div>
+<div id="specifying-a-dcm" class="section level2">
+<h2>Specifying a DCM</h2>
+<p>We create a specification using <code>dcm_specify()</code>. First, we
+must define our Q-matrix, which represents how the assessment items
+relate to the latent attributes. For this example, we’ll create a
+specification for the simulated “Diagnostic Teachers’ Multiplicative
+Reasoning” (DTMR) data. In the DTMR data, there are 27 items that
+collectively measure 4 attributes (for more information see
+<code>?dcmdata::dtmr</code>).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(dcmdata)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>dtmr_qmatrix</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 27 × 5</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;    item  referent_units partitioning_iterating appropriateness</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt;    &lt;chr&gt;          &lt;dbl&gt;                  &lt;dbl&gt;           &lt;dbl&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;  1 1                  1                      0               0</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt;  2 2                  0                      0               1</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt;  3 3                  0                      1               0</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt;  4 4                  1                      0               0</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt;  5 5                  1                      0               0</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt;  6 6                  0                      1               0</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt;  7 7                  1                      0               0</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;  8 8a                 0                      0               1</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt;  9 8b                 0                      0               1</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; 10 8c                 0                      0               1</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; # ℹ 17 more rows</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt; # ℹ 1 more variable: multiplicative_comparison &lt;dbl&gt;</span></span></code></pre></div>
+<p>In the Q-matrix, a <code>1</code> indicates that the attribute (in
+the columns) is measured by a given item (in the rows). Our Q-matrix
+also includes an item identifier with the item names or identifiers. We
+pass the Q-matrix and the (optional) identifier to
+<code>dcm_specify()</code>. We can then specify our chosen measurement
+and structural models. Here, we keep the default
+<code>unconstrained()</code> structural model but overwrite the default
+<code>lcdm()</code> measurement model to specify a <code>dina()</code>
+model. These options are described in more detail in the following
+sections.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>spec <span class="ot">&lt;-</span> <span class="fu">dcm_specify</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">qmatrix =</span> dtmr_qmatrix,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">identifier =</span> <span class="st">&quot;item&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">measurement_model =</span> <span class="fu">dina</span>(),</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">structural_model =</span> <span class="fu">bayesnet</span>()</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>spec</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; A deterministic input, noisy &quot;and&quot; gate (DINA) model measuring 4 attributes</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; with 27 items.</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; ℹ Attributes:</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; • &quot;referent_units&quot; (15 items)</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; • &quot;partitioning_iterating&quot; (10 items)</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; • &quot;appropriateness&quot; (5 items)</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; • &quot;multiplicative_comparison&quot; (5 items)</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; ℹ Attribute structure:</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt;   Bayesian network,</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt;   with structure:</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt;   referent_units -&gt; partitioning_iterating referent_units -&gt; appropriateness</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt;   referent_units -&gt; multiplicative_comparison partitioning_iterating -&gt;</span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt;   appropriateness partitioning_iterating -&gt; multiplicative_comparison</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt;   appropriateness -&gt; multiplicative_comparison</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; ℹ Prior distributions:</span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt;   slip ~ beta(5, 25)</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt;   guess ~ beta(5, 25)</span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;   structural_intercept ~ normal(0, 2)</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt;   structural_maineffect ~ lognormal(0, 1)</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt;   structural_interaction ~ normal(0, 2)</span></span></code></pre></div>
+<div id="measurement-models" class="section level3">
+<h3>Measurement models</h3>
+<p>The measurement model defines how attributes relate to the items. For
+example, take item 10b in the DTMR Q-matrix, which measures both
+Referent Units and Multiplicative Comparison. Does a respondent need to
+be proficient on both attributes in order to answer the item correct?
+Just one of the attributes? Or maybe proficiency on one of the
+attributes makes it more likely the respondent will provide a correct
+response, but not as likely as if they were proficient on both?</p>
+<p>These relationships are determined by the measurement model. dcmstan
+supports several measurement models that each make different assumptions
+about how items relate to the measured attributes. Specifically, we
+support the six core DCMs identified by <span class="citation">(<a href="#ref-rupp-dcm">Rupp et al., 2010</a>)</span>, as well as the
+general loglinear cognitive diagnostic model <span class="citation">(LCDM; <a href="#ref-lcdm">Henson et al., 2009</a>; <a href="#ref-lcdm-handbook">Henson &amp; Templin, 2019</a>)</span> which
+subsumes the more restrictive core DCMs. For more information on each
+measurement model, see <code>?`measurement-model`</code> and the
+accompanying references.</p>
+<table style="width:100%;">
+<caption>Supported measurement models</caption>
+<colgroup>
+<col width="36%" />
+<col width="18%" />
+<col width="30%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="center">Abbreviation</th>
+<th align="center">Reference</th>
+<th align="center">dcmstan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Loglinear cognitive diagnostic model</td>
+<td align="center">LCDM</td>
+<td align="center"><span class="citation">Henson et al. (<a href="#ref-lcdm">2009</a>)</span></td>
+<td align="center"><code>lcdm()</code></td>
+</tr>
+<tr class="even">
+<td align="left">Deterministic input, noisy “and” gate</td>
+<td align="center">DINA</td>
+<td align="center"><span class="citation"><span class="nocase">de la
+Torre &amp; Douglas</span> (<a href="#ref-dina">2004</a>)</span></td>
+<td align="center"><code>dina()</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Deterministic input, noisy “or” gate</td>
+<td align="center">DINO</td>
+<td align="center"><span class="citation">Templin &amp; Henson (<a href="#ref-dino">2006</a>)</span></td>
+<td align="center"><code>dino()</code></td>
+</tr>
+<tr class="even">
+<td align="left">Noisy-input, deterministic “and” gate</td>
+<td align="center">NIDA</td>
+<td align="center"><span class="citation">Junker &amp; Sijtsma (<a href="#ref-nida">2001</a>)</span></td>
+<td align="center"><code>nida()</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Noisy-input, deterministic “or” gate</td>
+<td align="center">NIDO</td>
+<td align="center"><span class="citation">Templin (<a href="#ref-nido">2006</a>)</span></td>
+<td align="center"><code>nido()</code></td>
+</tr>
+<tr class="even">
+<td align="left">Noncompensatory reparameterized unified model</td>
+<td align="center">NC-RUM</td>
+<td align="center"><span class="citation">DiBello et al. (<a href="#ref-ncrum">1995</a>)</span></td>
+<td align="center"><code>ncrum()</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Compensatory reparameterized unified model</td>
+<td align="center">C-RUM</td>
+<td align="center"><span class="citation">Hartz (<a href="#ref-crum">2002</a>)</span></td>
+<td align="center"><code>crum()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="structural-models" class="section level3">
+<h3>Structural models</h3>
+<p>Whereas the measurement model defines how the attributes relate to
+the items, the structural model defines how the attributes relate to
+each other. For example, it could be that the attributes following a
+specific ordering or hierarchy, such as a learning progression, where a
+respondent must be proficient on one attribute prior to gaining
+proficiency on another. Or perhaps the proficiency statuses of different
+attributes are completely independent.</p>
+<p>The inter-attribute relationships are defined by the structural
+model. dcmstan supports several structural models that each allow for
+different specifications for how the attributes relate to each other.
+Specifically, we support a range of interrelatedness from unconstrained
+to fully independent attributes with the unconstrained, independent, and
+loglinear models. We also support the specification of specific
+relationships and hierarchies through the hierarchical diagnostic
+classification model and Bayesian network structural models. For more
+information on each structural model, see
+<code>?`structural-model`</code> and the accompanying references.</p>
+<table style="width:100%;">
+<caption>Supported structural models</caption>
+<colgroup>
+<col width="36%" />
+<col width="18%" />
+<col width="30%" />
+<col width="14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="center">Abbreviation</th>
+<th align="center">Reference</th>
+<th align="center">dcmstan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Unconstrained</td>
+<td align="center"></td>
+<td align="center"><span class="citation">Rupp et al. (<a href="#ref-rupp-dcm">2010</a>)</span></td>
+<td align="center"><code>unconstrained()</code></td>
+</tr>
+<tr class="even">
+<td align="left">Independent</td>
+<td align="center"></td>
+<td align="center"><span class="citation">Lee (<a href="#ref-independent">2017</a>)</span></td>
+<td align="center"><code>independent()</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Loglinear</td>
+<td align="center"></td>
+<td align="center"><span class="citation"><span class="nocase">Xu &amp;
+von Davier</span> (<a href="#ref-loglinear">2008</a>)</span></td>
+<td align="center"><code>loglinear()</code></td>
+</tr>
+<tr class="even">
+<td align="left">Hierarchical DCM</td>
+<td align="center">HDCM</td>
+<td align="center"><span class="citation">Templin &amp; Bradshaw (<a href="#ref-hdcm">2014</a>)</span></td>
+<td align="center"><code>hdcm()</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Bayesian network</td>
+<td align="center">BN</td>
+<td align="center"><span class="citation">Hu &amp; Templin (<a href="#ref-bayesnet">2020</a>)</span></td>
+<td align="center"><code>bayesnet()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="from-specification-to-estimation" class="section level2">
+<h2>From specification to estimation</h2>
+<p>Once we have specified a model, we can create the necessary
+<em>Stan</em> code using <code>stan_code()</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">stan_code</span>(spec)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="co">#&gt; data {</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;   int&lt;lower=1&gt; I;                      // number of items</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;   int&lt;lower=1&gt; R;                      // number of respondents</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;   int&lt;lower=1&gt; N;                      // number of observations</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt;   int&lt;lower=1&gt; C;                      // number of classes</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt;   array[N] int&lt;lower=1,upper=I&gt; ii;    // item for observation n</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt;   array[N] int&lt;lower=1,upper=R&gt; rr;    // respondent for observation n</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt;   array[N] int&lt;lower=0,upper=1&gt; y;     // score for observation n</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt;   array[R] int&lt;lower=1,upper=N&gt; start; // starting row for respondent R</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;   array[R] int&lt;lower=1,upper=I&gt; num;   // number items for respondent R</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;   matrix[I,C] Xi;                      // class attribute indicator</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; }</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; parameters {</span></span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt;   ////////////////////////////////// structural intercepts</span></span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt;   real g1_0;</span></span>
+<span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;   real g2_0;</span></span>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt;   real g3_0;</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt;   real g4_0;</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt;   ////////////////////////////////// structural main effects</span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=0&gt; g2_11;</span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=0&gt; g3_11;</span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=0&gt; g4_11;</span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=0&gt; g3_12;</span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=0&gt; g4_12;</span></span>
+<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=0&gt; g4_13;</span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt;   ////////////////////////////////// structural interactions</span></span>
+<span id="cb4-30"><a href="#cb4-30" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=-1 * min([g3_11,g3_12])&gt; g3_212;</span></span>
+<span id="cb4-31"><a href="#cb4-31" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=-1 * min([g4_11,g4_12])&gt; g4_212;</span></span>
+<span id="cb4-32"><a href="#cb4-32" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=-1 * min([g4_11,g4_13])&gt; g4_213;</span></span>
+<span id="cb4-33"><a href="#cb4-33" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=-1 * min([g4_12,g4_13])&gt; g4_223;</span></span>
+<span id="cb4-34"><a href="#cb4-34" tabindex="-1"></a><span class="co">#&gt;   real&lt;lower=-1 * min([g4_11+g4_212+g4_213,g4_12+g4_212+g4_223,g4_13+g4_213+g4_223])&gt; g4_3123;</span></span>
+<span id="cb4-35"><a href="#cb4-35" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-36"><a href="#cb4-36" tabindex="-1"></a><span class="co">#&gt;   ////////////////////////////////// item parameters</span></span>
+<span id="cb4-37"><a href="#cb4-37" tabindex="-1"></a><span class="co">#&gt;   array[I] real&lt;lower=0,upper=1&gt; slip;</span></span>
+<span id="cb4-38"><a href="#cb4-38" tabindex="-1"></a><span class="co">#&gt;   array[I] real&lt;lower=0,upper=1&gt; guess;</span></span>
+<span id="cb4-39"><a href="#cb4-39" tabindex="-1"></a><span class="co">#&gt; }</span></span>
+<span id="cb4-40"><a href="#cb4-40" tabindex="-1"></a><span class="co">#&gt; transformed parameters {</span></span>
+<span id="cb4-41"><a href="#cb4-41" tabindex="-1"></a><span class="co">#&gt;   simplex[C] Vc;</span></span>
+<span id="cb4-42"><a href="#cb4-42" tabindex="-1"></a><span class="co">#&gt;   vector[C] log_Vc;</span></span>
+<span id="cb4-43"><a href="#cb4-43" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-44"><a href="#cb4-44" tabindex="-1"></a><span class="co">#&gt;   ////////////////////////////////// class membership probabilities</span></span>
+<span id="cb4-45"><a href="#cb4-45" tabindex="-1"></a><span class="co">#&gt;   Vc[1] = (1 - inv_logit(g1_0)) * (1 - inv_logit(g2_0)) * (1 - inv_logit(g3_0)) * (1 - inv_logit(g4_0));</span></span>
+<span id="cb4-46"><a href="#cb4-46" tabindex="-1"></a><span class="co">#&gt;   Vc[2] = inv_logit(g1_0) * (1 - inv_logit(g2_0 + g2_11)) * (1 - inv_logit(g3_0 + g3_11)) * (1 - inv_logit(g4_0 + g4_11));</span></span>
+<span id="cb4-47"><a href="#cb4-47" tabindex="-1"></a><span class="co">#&gt;   Vc[3] = (1 - inv_logit(g1_0)) * inv_logit(g2_0) * (1 - inv_logit(g3_0 + g3_12)) * (1 - inv_logit(g4_0 + g4_12));</span></span>
+<span id="cb4-48"><a href="#cb4-48" tabindex="-1"></a><span class="co">#&gt;   Vc[4] = (1 - inv_logit(g1_0)) * (1 - inv_logit(g2_0)) * inv_logit(g3_0) * (1 - inv_logit(g4_0 + g4_13));</span></span>
+<span id="cb4-49"><a href="#cb4-49" tabindex="-1"></a><span class="co">#&gt;   Vc[5] = (1 - inv_logit(g1_0)) * (1 - inv_logit(g2_0)) * (1 - inv_logit(g3_0)) * inv_logit(g4_0);</span></span>
+<span id="cb4-50"><a href="#cb4-50" tabindex="-1"></a><span class="co">#&gt;   Vc[6] = inv_logit(g1_0) * inv_logit(g2_0 + g2_11) * (1 - inv_logit(g3_0 + g3_11 + g3_12 + g3_212)) * (1 - inv_logit(g4_0 + g4_11 + g4_12 + g4_212));</span></span>
+<span id="cb4-51"><a href="#cb4-51" tabindex="-1"></a><span class="co">#&gt;   Vc[7] = inv_logit(g1_0) * (1 - inv_logit(g2_0 + g2_11)) * inv_logit(g3_0 + g3_11) * (1 - inv_logit(g4_0 + g4_11 + g4_13 + g4_213));</span></span>
+<span id="cb4-52"><a href="#cb4-52" tabindex="-1"></a><span class="co">#&gt;   Vc[8] = inv_logit(g1_0) * (1 - inv_logit(g2_0 + g2_11)) * (1 - inv_logit(g3_0 + g3_11)) * inv_logit(g4_0 + g4_11);</span></span>
+<span id="cb4-53"><a href="#cb4-53" tabindex="-1"></a><span class="co">#&gt;   Vc[9] = (1 - inv_logit(g1_0)) * inv_logit(g2_0) * inv_logit(g3_0 + g3_12) * (1 - inv_logit(g4_0 + g4_12 + g4_13 + g4_223));</span></span>
+<span id="cb4-54"><a href="#cb4-54" tabindex="-1"></a><span class="co">#&gt;   Vc[10] = (1 - inv_logit(g1_0)) * inv_logit(g2_0) * (1 - inv_logit(g3_0 + g3_12)) * inv_logit(g4_0 + g4_12);</span></span>
+<span id="cb4-55"><a href="#cb4-55" tabindex="-1"></a><span class="co">#&gt;   Vc[11] = (1 - inv_logit(g1_0)) * (1 - inv_logit(g2_0)) * inv_logit(g3_0) * inv_logit(g4_0 + g4_13);</span></span>
+<span id="cb4-56"><a href="#cb4-56" tabindex="-1"></a><span class="co">#&gt;   Vc[12] = inv_logit(g1_0) * inv_logit(g2_0 + g2_11) * inv_logit(g3_0 + g3_11 + g3_12 + g3_212) * (1 - inv_logit(g4_0 + g4_11 + g4_12 + g4_13 + g4_212 + g4_213 + g4_223 + g4_3123));</span></span>
+<span id="cb4-57"><a href="#cb4-57" tabindex="-1"></a><span class="co">#&gt;   Vc[13] = inv_logit(g1_0) * inv_logit(g2_0 + g2_11) * (1 - inv_logit(g3_0 + g3_11 + g3_12 + g3_212)) * inv_logit(g4_0 + g4_11 + g4_12 + g4_212);</span></span>
+<span id="cb4-58"><a href="#cb4-58" tabindex="-1"></a><span class="co">#&gt;   Vc[14] = inv_logit(g1_0) * (1 - inv_logit(g2_0 + g2_11)) * inv_logit(g3_0 + g3_11) * inv_logit(g4_0 + g4_11 + g4_13 + g4_213);</span></span>
+<span id="cb4-59"><a href="#cb4-59" tabindex="-1"></a><span class="co">#&gt;   Vc[15] = (1 - inv_logit(g1_0)) * inv_logit(g2_0) * inv_logit(g3_0 + g3_12) * inv_logit(g4_0 + g4_12 + g4_13 + g4_223);</span></span>
+<span id="cb4-60"><a href="#cb4-60" tabindex="-1"></a><span class="co">#&gt;   Vc[16] = inv_logit(g1_0) * inv_logit(g2_0 + g2_11) * inv_logit(g3_0 + g3_11 + g3_12 + g3_212) * inv_logit(g4_0 + g4_11 + g4_12 + g4_13 + g4_212 + g4_213 + g4_223 + g4_3123);</span></span>
+<span id="cb4-61"><a href="#cb4-61" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-62"><a href="#cb4-62" tabindex="-1"></a><span class="co">#&gt;   log_Vc = log(Vc);</span></span>
+<span id="cb4-63"><a href="#cb4-63" tabindex="-1"></a><span class="co">#&gt;   matrix[I,C] pi;</span></span>
+<span id="cb4-64"><a href="#cb4-64" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-65"><a href="#cb4-65" tabindex="-1"></a><span class="co">#&gt;   for (i in 1:I) {</span></span>
+<span id="cb4-66"><a href="#cb4-66" tabindex="-1"></a><span class="co">#&gt;     for (c in 1:C) {</span></span>
+<span id="cb4-67"><a href="#cb4-67" tabindex="-1"></a><span class="co">#&gt;       pi[i,c] = ((1 - slip[i]) ^ Xi[i,c]) * (guess[i] ^ (1 - Xi[i,c]));</span></span>
+<span id="cb4-68"><a href="#cb4-68" tabindex="-1"></a><span class="co">#&gt;     }</span></span>
+<span id="cb4-69"><a href="#cb4-69" tabindex="-1"></a><span class="co">#&gt;   }</span></span>
+<span id="cb4-70"><a href="#cb4-70" tabindex="-1"></a><span class="co">#&gt; }</span></span>
+<span id="cb4-71"><a href="#cb4-71" tabindex="-1"></a><span class="co">#&gt; model {</span></span>
+<span id="cb4-72"><a href="#cb4-72" tabindex="-1"></a><span class="co">#&gt;   ////////////////////////////////// priors</span></span>
+<span id="cb4-73"><a href="#cb4-73" tabindex="-1"></a><span class="co">#&gt;   g1_0 ~ normal(0, 2);</span></span>
+<span id="cb4-74"><a href="#cb4-74" tabindex="-1"></a><span class="co">#&gt;   g2_0 ~ normal(0, 2);</span></span>
+<span id="cb4-75"><a href="#cb4-75" tabindex="-1"></a><span class="co">#&gt;   g3_0 ~ normal(0, 2);</span></span>
+<span id="cb4-76"><a href="#cb4-76" tabindex="-1"></a><span class="co">#&gt;   g4_0 ~ normal(0, 2);</span></span>
+<span id="cb4-77"><a href="#cb4-77" tabindex="-1"></a><span class="co">#&gt;   g2_11 ~ lognormal(0, 1);</span></span>
+<span id="cb4-78"><a href="#cb4-78" tabindex="-1"></a><span class="co">#&gt;   g3_11 ~ lognormal(0, 1);</span></span>
+<span id="cb4-79"><a href="#cb4-79" tabindex="-1"></a><span class="co">#&gt;   g4_11 ~ lognormal(0, 1);</span></span>
+<span id="cb4-80"><a href="#cb4-80" tabindex="-1"></a><span class="co">#&gt;   g3_12 ~ lognormal(0, 1);</span></span>
+<span id="cb4-81"><a href="#cb4-81" tabindex="-1"></a><span class="co">#&gt;   g4_12 ~ lognormal(0, 1);</span></span>
+<span id="cb4-82"><a href="#cb4-82" tabindex="-1"></a><span class="co">#&gt;   g4_13 ~ lognormal(0, 1);</span></span>
+<span id="cb4-83"><a href="#cb4-83" tabindex="-1"></a><span class="co">#&gt;   g3_212 ~ normal(0, 2);</span></span>
+<span id="cb4-84"><a href="#cb4-84" tabindex="-1"></a><span class="co">#&gt;   g4_212 ~ normal(0, 2);</span></span>
+<span id="cb4-85"><a href="#cb4-85" tabindex="-1"></a><span class="co">#&gt;   g4_213 ~ normal(0, 2);</span></span>
+<span id="cb4-86"><a href="#cb4-86" tabindex="-1"></a><span class="co">#&gt;   g4_223 ~ normal(0, 2);</span></span>
+<span id="cb4-87"><a href="#cb4-87" tabindex="-1"></a><span class="co">#&gt;   g4_3123 ~ normal(0, 2);</span></span>
+<span id="cb4-88"><a href="#cb4-88" tabindex="-1"></a><span class="co">#&gt;   slip[1] ~ beta(5, 25);</span></span>
+<span id="cb4-89"><a href="#cb4-89" tabindex="-1"></a><span class="co">#&gt;   guess[1] ~ beta(5, 25);</span></span>
+<span id="cb4-90"><a href="#cb4-90" tabindex="-1"></a><span class="co">#&gt;   slip[2] ~ beta(5, 25);</span></span>
+<span id="cb4-91"><a href="#cb4-91" tabindex="-1"></a><span class="co">#&gt;   guess[2] ~ beta(5, 25);</span></span>
+<span id="cb4-92"><a href="#cb4-92" tabindex="-1"></a><span class="co">#&gt;   slip[3] ~ beta(5, 25);</span></span>
+<span id="cb4-93"><a href="#cb4-93" tabindex="-1"></a><span class="co">#&gt;   guess[3] ~ beta(5, 25);</span></span>
+<span id="cb4-94"><a href="#cb4-94" tabindex="-1"></a><span class="co">#&gt;   slip[4] ~ beta(5, 25);</span></span>
+<span id="cb4-95"><a href="#cb4-95" tabindex="-1"></a><span class="co">#&gt;   guess[4] ~ beta(5, 25);</span></span>
+<span id="cb4-96"><a href="#cb4-96" tabindex="-1"></a><span class="co">#&gt;   slip[5] ~ beta(5, 25);</span></span>
+<span id="cb4-97"><a href="#cb4-97" tabindex="-1"></a><span class="co">#&gt;   guess[5] ~ beta(5, 25);</span></span>
+<span id="cb4-98"><a href="#cb4-98" tabindex="-1"></a><span class="co">#&gt;   slip[6] ~ beta(5, 25);</span></span>
+<span id="cb4-99"><a href="#cb4-99" tabindex="-1"></a><span class="co">#&gt;   guess[6] ~ beta(5, 25);</span></span>
+<span id="cb4-100"><a href="#cb4-100" tabindex="-1"></a><span class="co">#&gt;   slip[7] ~ beta(5, 25);</span></span>
+<span id="cb4-101"><a href="#cb4-101" tabindex="-1"></a><span class="co">#&gt;   guess[7] ~ beta(5, 25);</span></span>
+<span id="cb4-102"><a href="#cb4-102" tabindex="-1"></a><span class="co">#&gt;   slip[8] ~ beta(5, 25);</span></span>
+<span id="cb4-103"><a href="#cb4-103" tabindex="-1"></a><span class="co">#&gt;   guess[8] ~ beta(5, 25);</span></span>
+<span id="cb4-104"><a href="#cb4-104" tabindex="-1"></a><span class="co">#&gt;   slip[9] ~ beta(5, 25);</span></span>
+<span id="cb4-105"><a href="#cb4-105" tabindex="-1"></a><span class="co">#&gt;   guess[9] ~ beta(5, 25);</span></span>
+<span id="cb4-106"><a href="#cb4-106" tabindex="-1"></a><span class="co">#&gt;   slip[10] ~ beta(5, 25);</span></span>
+<span id="cb4-107"><a href="#cb4-107" tabindex="-1"></a><span class="co">#&gt;   guess[10] ~ beta(5, 25);</span></span>
+<span id="cb4-108"><a href="#cb4-108" tabindex="-1"></a><span class="co">#&gt;   slip[11] ~ beta(5, 25);</span></span>
+<span id="cb4-109"><a href="#cb4-109" tabindex="-1"></a><span class="co">#&gt;   guess[11] ~ beta(5, 25);</span></span>
+<span id="cb4-110"><a href="#cb4-110" tabindex="-1"></a><span class="co">#&gt;   slip[12] ~ beta(5, 25);</span></span>
+<span id="cb4-111"><a href="#cb4-111" tabindex="-1"></a><span class="co">#&gt;   guess[12] ~ beta(5, 25);</span></span>
+<span id="cb4-112"><a href="#cb4-112" tabindex="-1"></a><span class="co">#&gt;   slip[13] ~ beta(5, 25);</span></span>
+<span id="cb4-113"><a href="#cb4-113" tabindex="-1"></a><span class="co">#&gt;   guess[13] ~ beta(5, 25);</span></span>
+<span id="cb4-114"><a href="#cb4-114" tabindex="-1"></a><span class="co">#&gt;   slip[14] ~ beta(5, 25);</span></span>
+<span id="cb4-115"><a href="#cb4-115" tabindex="-1"></a><span class="co">#&gt;   guess[14] ~ beta(5, 25);</span></span>
+<span id="cb4-116"><a href="#cb4-116" tabindex="-1"></a><span class="co">#&gt;   slip[15] ~ beta(5, 25);</span></span>
+<span id="cb4-117"><a href="#cb4-117" tabindex="-1"></a><span class="co">#&gt;   guess[15] ~ beta(5, 25);</span></span>
+<span id="cb4-118"><a href="#cb4-118" tabindex="-1"></a><span class="co">#&gt;   slip[16] ~ beta(5, 25);</span></span>
+<span id="cb4-119"><a href="#cb4-119" tabindex="-1"></a><span class="co">#&gt;   guess[16] ~ beta(5, 25);</span></span>
+<span id="cb4-120"><a href="#cb4-120" tabindex="-1"></a><span class="co">#&gt;   slip[17] ~ beta(5, 25);</span></span>
+<span id="cb4-121"><a href="#cb4-121" tabindex="-1"></a><span class="co">#&gt;   guess[17] ~ beta(5, 25);</span></span>
+<span id="cb4-122"><a href="#cb4-122" tabindex="-1"></a><span class="co">#&gt;   slip[18] ~ beta(5, 25);</span></span>
+<span id="cb4-123"><a href="#cb4-123" tabindex="-1"></a><span class="co">#&gt;   guess[18] ~ beta(5, 25);</span></span>
+<span id="cb4-124"><a href="#cb4-124" tabindex="-1"></a><span class="co">#&gt;   slip[19] ~ beta(5, 25);</span></span>
+<span id="cb4-125"><a href="#cb4-125" tabindex="-1"></a><span class="co">#&gt;   guess[19] ~ beta(5, 25);</span></span>
+<span id="cb4-126"><a href="#cb4-126" tabindex="-1"></a><span class="co">#&gt;   slip[20] ~ beta(5, 25);</span></span>
+<span id="cb4-127"><a href="#cb4-127" tabindex="-1"></a><span class="co">#&gt;   guess[20] ~ beta(5, 25);</span></span>
+<span id="cb4-128"><a href="#cb4-128" tabindex="-1"></a><span class="co">#&gt;   slip[21] ~ beta(5, 25);</span></span>
+<span id="cb4-129"><a href="#cb4-129" tabindex="-1"></a><span class="co">#&gt;   guess[21] ~ beta(5, 25);</span></span>
+<span id="cb4-130"><a href="#cb4-130" tabindex="-1"></a><span class="co">#&gt;   slip[22] ~ beta(5, 25);</span></span>
+<span id="cb4-131"><a href="#cb4-131" tabindex="-1"></a><span class="co">#&gt;   guess[22] ~ beta(5, 25);</span></span>
+<span id="cb4-132"><a href="#cb4-132" tabindex="-1"></a><span class="co">#&gt;   slip[23] ~ beta(5, 25);</span></span>
+<span id="cb4-133"><a href="#cb4-133" tabindex="-1"></a><span class="co">#&gt;   guess[23] ~ beta(5, 25);</span></span>
+<span id="cb4-134"><a href="#cb4-134" tabindex="-1"></a><span class="co">#&gt;   slip[24] ~ beta(5, 25);</span></span>
+<span id="cb4-135"><a href="#cb4-135" tabindex="-1"></a><span class="co">#&gt;   guess[24] ~ beta(5, 25);</span></span>
+<span id="cb4-136"><a href="#cb4-136" tabindex="-1"></a><span class="co">#&gt;   slip[25] ~ beta(5, 25);</span></span>
+<span id="cb4-137"><a href="#cb4-137" tabindex="-1"></a><span class="co">#&gt;   guess[25] ~ beta(5, 25);</span></span>
+<span id="cb4-138"><a href="#cb4-138" tabindex="-1"></a><span class="co">#&gt;   slip[26] ~ beta(5, 25);</span></span>
+<span id="cb4-139"><a href="#cb4-139" tabindex="-1"></a><span class="co">#&gt;   guess[26] ~ beta(5, 25);</span></span>
+<span id="cb4-140"><a href="#cb4-140" tabindex="-1"></a><span class="co">#&gt;   slip[27] ~ beta(5, 25);</span></span>
+<span id="cb4-141"><a href="#cb4-141" tabindex="-1"></a><span class="co">#&gt;   guess[27] ~ beta(5, 25);</span></span>
+<span id="cb4-142"><a href="#cb4-142" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-143"><a href="#cb4-143" tabindex="-1"></a><span class="co">#&gt;   ////////////////////////////////// likelihood</span></span>
+<span id="cb4-144"><a href="#cb4-144" tabindex="-1"></a><span class="co">#&gt;   for (r in 1:R) {</span></span>
+<span id="cb4-145"><a href="#cb4-145" tabindex="-1"></a><span class="co">#&gt;     row_vector[C] ps;</span></span>
+<span id="cb4-146"><a href="#cb4-146" tabindex="-1"></a><span class="co">#&gt;     for (c in 1:C) {</span></span>
+<span id="cb4-147"><a href="#cb4-147" tabindex="-1"></a><span class="co">#&gt;       array[num[r]] real log_items;</span></span>
+<span id="cb4-148"><a href="#cb4-148" tabindex="-1"></a><span class="co">#&gt;       for (m in 1:num[r]) {</span></span>
+<span id="cb4-149"><a href="#cb4-149" tabindex="-1"></a><span class="co">#&gt;         int i = ii[start[r] + m - 1];</span></span>
+<span id="cb4-150"><a href="#cb4-150" tabindex="-1"></a><span class="co">#&gt;         log_items[m] = y[start[r] + m - 1] * log(pi[i,c]) +</span></span>
+<span id="cb4-151"><a href="#cb4-151" tabindex="-1"></a><span class="co">#&gt;                        (1 - y[start[r] + m - 1]) * log(1 - pi[i,c]);</span></span>
+<span id="cb4-152"><a href="#cb4-152" tabindex="-1"></a><span class="co">#&gt;       }</span></span>
+<span id="cb4-153"><a href="#cb4-153" tabindex="-1"></a><span class="co">#&gt;       ps[c] = log_Vc[c] + sum(log_items);</span></span>
+<span id="cb4-154"><a href="#cb4-154" tabindex="-1"></a><span class="co">#&gt;     }</span></span>
+<span id="cb4-155"><a href="#cb4-155" tabindex="-1"></a><span class="co">#&gt;     target += log_sum_exp(ps);</span></span>
+<span id="cb4-156"><a href="#cb4-156" tabindex="-1"></a><span class="co">#&gt;   }</span></span>
+<span id="cb4-157"><a href="#cb4-157" tabindex="-1"></a><span class="co">#&gt; }</span></span></code></pre></div>
+<p>This provides the code need for <code>rstan::stan()</code> to
+estimate the model. You can either pass the code directly to the
+<code>model_code</code> argument, or save the code to a file, customize
+it as needed, and then provide the file path to the modified code to the
+<code>file</code> argument (see <code>?rstan::stan</code> for additional
+guidance).</p>
+<p>You will also need to create a list of data objects for
+<em>Stan</em>. This can be accomplished using <code>stan_data()</code>.
+This function takes our data set and the respondent identifier column
+name (can be excluded if not present in <code>data</code>), and provides
+a list that can be supplied to the <code>data</code> argument of
+<code>rstan::stan()</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>dtmr_data</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; # A tibble: 990 × 28</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt;    id      `1`   `2`   `3`   `4`   `5`   `6`   `7`  `8a`  `8b`  `8c`  `8d`   `9`</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;    &lt;fct&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;  1 0008…     1     1     0     1     0     0     1     1     0     1     1     0</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt;  2 0009…     0     1     0     0     0     0     0     1     1     1     0     1</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;  3 0024…     0     1     0     0     0     0     1     1     1     1     0     0</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;  4 0031…     0     1     0     0     1     0     1     1     1     0     0     0</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;  5 0061…     0     1     1     0     0     0     0     0     0     1     0     0</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;  6 0087…     0     1     1     1     0     0     0     1     1     1     1     0</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt;  7 0092…     0     1     1     1     1     0     0     1     1     1     0     0</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt;  8 0097…     0     0     0     1     0     0     0     1     0     1     0     0</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;  9 0111…     0     1     1     0     0     0     0     1     0     1     1     0</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 10 0121…     0     1     0     0     0     0     0     1     1     1     1     0</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; # ℹ 980 more rows</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; # ℹ 15 more variables: `10a` &lt;int&gt;, `10b` &lt;int&gt;, `10c` &lt;int&gt;, `11` &lt;int&gt;,</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; #   `12` &lt;int&gt;, `13` &lt;int&gt;, `14` &lt;int&gt;, `15a` &lt;int&gt;, `15b` &lt;int&gt;, `15c` &lt;int&gt;,</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; #   `16` &lt;int&gt;, `17` &lt;int&gt;, `18` &lt;int&gt;, `21` &lt;int&gt;, `22` &lt;int&gt;</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a>dat <span class="ot">&lt;-</span> <span class="fu">stan_data</span>(spec, <span class="at">data =</span> dtmr_data, <span class="at">identifier =</span> <span class="st">&quot;id&quot;</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="fu">str</span>(dat)</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; List of 10</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt;  $ I    : int 27</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt;  $ R    : int 990</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt;  $ N    : int 26730</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#&gt;  $ C    : int 16</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co">#&gt;  $ ii   : num [1:26730] 1 2 3 4 5 6 7 8 9 10 ...</span></span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co">#&gt;  $ rr   : num [1:26730] 1 1 1 1 1 1 1 1 1 1 ...</span></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co">#&gt;  $ y    : int [1:26730] 1 1 0 1 0 0 1 1 0 1 ...</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="co">#&gt;  $ start: int [1:990] 1 28 55 82 109 136 163 190 217 244 ...</span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#&gt;  $ num  : int [1:990] 27 27 27 27 27 27 27 27 27 27 ...</span></span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co">#&gt;  $ Xi   : num [1:27, 1:16] 0 0 0 0 0 0 0 0 0 0 ...</span></span></code></pre></div>
+<p>Note that the elements of the data list correspond to the variables
+that are declared in the <code>data</code> block of the code generated
+with <code>stan_code()</code>. If you customize the <em>Stan</em> code
+and include additional data variables, you will need to also add the
+corresponding data objects to the list.</p>
+</div>
+<div id="references" class="section level2 unnumbered">
+<h2 class="unnumbered">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" entry-spacing="0" line-spacing="2">
+<div id="ref-dina" class="csl-entry">
+<span class="nocase">de la Torre, J., &amp; Douglas, J. A.</span>
+(2004). Higher-order latent trait models for cognitive diagnosis.
+<em>Psychometrika</em>, <em>69</em>(3), 333–353. <a href="https://doi.org/10.1007/BF02295640">https://doi.org/10.1007/BF02295640</a>
+</div>
+<div id="ref-ncrum" class="csl-entry">
+DiBello, L. V., Stout, W. F., &amp; Roussos, L. (1995). Unified
+cognitive psychometric assessment likelihood-based classification
+techniques. In P. D. Nichols, S. F. Chipman, &amp; R. L. Brennan (Eds.),
+<em>Cognitively diagnostic assessment</em> (pp. 361–390). Erlbaum.
+</div>
+<div id="ref-crum" class="csl-entry">
+Hartz, S. M. (2002). <em>A <span>Bayesian</span> framework for the
+unified model for assessing cognitive abilities: <span>Blending</span>
+theory with practicality</em> (Publication No. 3044108). <span>[Doctoral
+thesis, University of Illinois at Urbana-Champaign]. ProQuest
+Dissertations and Theses Global</span>.
+</div>
+<div id="ref-lcdm-handbook" class="csl-entry">
+Henson, R., &amp; Templin, J. (2019). Loglinear cognitive diagnostic
+model (<span>LCDM</span>). In <span class="nocase">M. von Davier &amp;
+Y.-S. Lee (Eds.)</span>, <em>Handbook of <span>Diagnostic Classification
+Models</span></em> (pp. 171–185). <span>Springer International
+Publishing</span>. <a href="https://doi.org/10.1007/978-3-030-05584-4_8">https://doi.org/10.1007/978-3-030-05584-4_8</a>
+</div>
+<div id="ref-lcdm" class="csl-entry">
+Henson, R., Templin, J., &amp; Willse, J. T. (2009). Defining a family
+of cognitive diagnosis models using log-linear models with latent
+variables. <em>Psychometrika</em>, <em>74</em>(2), 191–210. <a href="https://doi.org/10.1007/s11336-008-9089-5">https://doi.org/10.1007/s11336-008-9089-5</a>
+</div>
+<div id="ref-bayesnet" class="csl-entry">
+Hu, B., &amp; Templin, J. (2020). Using diagnostic classification models
+to validate attribute hierarchies and evaluate model fit in
+<span>Bayesian</span> networks. <em>Multivariate Behavioral
+Research</em>, <em>55</em>(2), 300–311. <a href="https://doi.org/10.1080/00273171.2019.1632165">https://doi.org/10.1080/00273171.2019.1632165</a>
+</div>
+<div id="ref-nida" class="csl-entry">
+Junker, B. W., &amp; Sijtsma, K. (2001). Cognitive assessment models
+with few assumptions, and connections with nonparametric item response
+theory. <em>Applied Psychological Measurement</em>, <em>25</em>(3),
+258–272. <a href="https://doi.org/10.1177/01466210122032064">https://doi.org/10.1177/01466210122032064</a>
+</div>
+<div id="ref-independent" class="csl-entry">
+Lee, S. Y. (2017, June 27). <em>Cognitive diagnosis model:
+<span>DINA</span> model with independent attributes</em>. Stan. <a href="https://mc-stan.org/learn-stan/case-studies/dina_independent.html">https://mc-stan.org/learn-stan/case-studies/dina_independent.html</a>
+</div>
+<div id="ref-rupp-dcm" class="csl-entry">
+Rupp, A. A., Templin, J., &amp; Henson, R. A. (2010). <em>Diagnostic
+measurement: <span>Theory</span>, methods, and applications</em>.
+<span>Guilford Press</span>.
+</div>
+<div id="ref-nido" class="csl-entry">
+Templin, J. (2006). <em><span>CDM</span> user’s guide</em> [Unpublished
+manuscript]. Department of Psychology, University of Kansas.
+</div>
+<div id="ref-hdcm" class="csl-entry">
+Templin, J., &amp; Bradshaw, L. (2014). Hierarchical diagnostic
+classification models: <span>A</span> family of models for estimating
+and testing attribute hierarchies. <em>Psychometrika</em>,
+<em>79</em>(2), 317–339. <a href="https://doi.org/10.1007/s11336-013-9362-0">https://doi.org/10.1007/s11336-013-9362-0</a>
+</div>
+<div id="ref-dino" class="csl-entry">
+Templin, J., &amp; Henson, R. A. (2006). Measurement of psychological
+disorders using cognitive diagnosis models. <em>Psychological
+Methods</em>, <em>11</em>(3), 287–305. <a href="https://doi.org/10.1037/1082-989X.11.3.287">https://doi.org/10.1037/1082-989X.11.3.287</a>
+</div>
+<div id="ref-loglinear" class="csl-entry">
+<span class="nocase">Xu, X., &amp; von Davier, M.</span> (2008).
+<em>Fitting the structured general diagnostic model to <span>NAEP</span>
+data</em> (RR-08-27). Educational Testing Service. <a href="https://files.eric.ed.gov/fulltext/EJ1111272.pdf">https://files.eric.ed.gov/fulltext/EJ1111272.pdf</a>
+</div>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
